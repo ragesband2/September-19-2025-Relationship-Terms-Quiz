@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Terms Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .question-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .image-container {
+            width: 300px;
+            height: 200px;
+            margin: 0 auto 30px;
+            overflow: hidden;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .quiz-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: filter 0.5s ease;
+            animation: hueShift 2s infinite alternate ease-in-out;
+        }
+
+        @keyframes hueShift {
+            0% { filter: hue-rotate(0deg) saturate(1); }
+            50% { filter: hue-rotate(180deg) saturate(1.5); }
+            100% { filter: hue-rotate(360deg) saturate(1); }
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .option-btn.correct {
+            background: rgba(76, 175, 80, 0.7);
+            animation: pulseCorrect 0.5s ease;
+        }
+
+        .option-btn.wrong {
+            background: rgba(244, 67, 54, 0.7);
+            animation: pulseWrong 0.5s ease;
+        }
+
+        @keyframes pulseCorrect {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes pulseWrong {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 20px;
+            min-height: 25px;
+        }
+
+        .game-over {
+            text-align: center;
+            font-size: 32px;
+            color: #ff5722;
+            margin-top: 50px;
+        }
+
+        .restart-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #45a049;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>Relationship Terms Quiz</h1>
+        </div>
+
+        <div class="stats">
+            <div>Level: <span id="level">1</span></div>
+            <div>Lives: <span id="lives">3</span></div>
+            <div>Score: <span id="score">0</span></div>
+        </div>
+
+        <div class="question-area" id="questionArea">
+            <div class="question-text" id="questionText"></div>
+            <div class="image-container">
+                <img src="" alt="Quiz Image" class="quiz-image" id="quizImage">
+            </div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="game-over hidden" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>You reached Level <span id="finalLevel"></span></p>
+            <button class="restart-btn" onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Questions database
+        const questions = [
+            {
+                question: "What term describes having multiple spouses?",
+                options: ["Monogamy", "Polygamy", "Ex", "Adultery"],
+                correct: 1,
+                image: "https://picsum.photos/seed/polygamy/300/200.jpg"
+            },
+            {
+                question: "Which term refers to someone involved in another person's relationship?",
+                options: ["Third Wheel", "Third Party", "Concubinage", "Rebound"],
+                correct: 1,
+                image: "https://picsum.photos/seed/thirdparty/300/200.jpg"
+            },
+            {
+                question: "What do you call someone who feels left out in a group?",
+                options: ["Third Party", "Third Wheel", "Rebound", "Concubinage"],
+                correct: 1,
+                image: "https://picsum.photos/seed/thirdwheel/300/200.jpg"
+            },
+            {
+                question: "Which term means temporary romantic partner after breakup?",
+                options: ["Concubinage", "Rebound", "Bigamy", "Adultery"],
+                correct: 1,
+                image: "https://picsum.photos/seed/rebound/300/200.jpg"
+            },
+            {
+                question: "What is the practice of having multiple wives?",
+                options: ["Bigamy", "Polygamy", "Adultery", "Concubinage"],
+                correct: 1,
+                image: "https://picsum.photos/seed/bigamy/300/200.jpg"
+            },
+            {
+                question: "Which term describes being married to two people at once?",
+                options: ["Polygamy", "Bigamy", "Adultery", "Ex"],
+                correct: 1,
+                image: "https://picsum.photos/seed/badmarriage/300/200.jpg"
+            },
+            {
+                question: "What do you call someone from a previous relationship?",
+                options: ["Third Party", "Ex", "Rebound", "Concubinage"],
+                correct: 1,
+                image: "https://picsum.photos/seed/exrelationship/300/200.jpg"
+            },
+            {
+                question: "Which term means secret relationship with someone else?",
+                options: ["Adultery", "Polygamy", "Bigamy", "Concubinage"],
+                correct: 0,
+                image: "https://picsum.photos/seed/adultery/300/200.jpg"
+            },
+            {
+                question: "What is the legal term for having multiple spouses?",
+                options: ["Bigamy", "Polygamy", "Adultery", "Concubinage"],
+                correct: 1,
+                image: "https://picsum.photos/seed/legalterms/300/200.jpg"
+            },
+            {
+                question: "Which term describes a secondary spouse in historical contexts?",
+                options: ["Concubinage", "Third Party", "Rebound", "Ex"],
+                correct: 0,
+                image: "https://picsum.photos/seed/concubine/300/200.jpg"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let level = 1;
+        let lives = 3;
+        let score = 0;
+
+        // Initialize speech synthesis
+        const synth = window.speechSynthesis;
+
+        function speak(text) {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.2;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            synth.speak(utterance);
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('quizImage').src = question.image;
+            document.getElementById('feedback').textContent = '';
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedIndex === question.correct;
+            const options = document.querySelectorAll('.option-btn');
+
+            options.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+                btn.disabled = true;
+            });
+
+            if (isCorrect) {
+                score += 10;
+                lives++;
+                document.getElementById('feedback').textContent = 'Correct!';
+                speak('Correct!');
+                
+                setTimeout(() => {
+                    levelUp();
+                }, 1500);
+            } else {
+                lives -= 2;
+                document.getElementById('feedback').textContent = `Wrong! Correct answer was: ${question.options[question.correct]}`;
+                speak('Incorrect!');
+                
+                if (lives <= 0) {
+                    gameOver();
+                } else {
+                    setTimeout(() => {
+                        nextQuestion();
+                    }, 2500);
+                }
+            }
+
+            updateStats();
+        }
+
+        function levelUp() {
+            level++;
+            currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+            setTimeout(() => {
+                loadQuestion();
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+            loadQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('level').textContent = level;
+            document.getElementById('lives').textContent = lives;
+            document.getElementById('score').textContent = score;
+        }
+
+        function gameOver() {
+            document.getElementById('questionArea').classList.add('hidden');
+            document.getElementById('gameOver').classList.remove('hidden');
+            document.getElementById('finalLevel').textContent = level;
+        }
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            level = 1;
+            lives = 3;
+            score = 0;
+            
+            document.getElementById('questionArea').classList.remove('hidden');
+            document.getElementById('gameOver').classList.add('hidden');
+            
+            updateStats();
+            loadQuestion();
+        }
+
+        // Start the game
+        startGame();
+    </script>
+</body>
+</html>
